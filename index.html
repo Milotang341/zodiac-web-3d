@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✨ 3D 星座转盘 ✨</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0f0f2d 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #fff;
+            perspective: 1000px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ffd700, #ff8c00, #ffd700);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+            text-shadow: 0 0 50px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 50px;
+            font-size: 1.2em;
+        }
+
+        /* 3D 转盘容器 */
+        .carousel-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            perspective: 1200px;
+            margin: 50px 0;
+        }
+
+        .carousel {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            animation: rotate 60s linear infinite;
+        }
+
+        .carousel:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes rotate {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        .zodiac-card {
+            position: absolute;
+            width: 200px;
+            height: 280px;
+            left: 50%;
+            top: 50%;
+            margin-left: -100px;
+            margin-top: -140px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 
+                0 0 30px rgba(255, 215, 0, 0.3),
+                inset 0 0 30px rgba(255, 215, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .zodiac-card:hover {
+            transform: scale(1.1) translateZ(50px);
+            border-color: #ffd700;
+            box-shadow: 
+                0 0 50px rgba(255, 215, 0, 0.6),
+                inset 0 0 50px rgba(255, 215, 0, 0.2);
+        }
+
+        .zodiac-icon {
+            font-size: 4em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .zodiac-image {
+            width: 100px;
+            height: 100px;
+            margin: 10px auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.8); }
+        }
+
+        .zodiac-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .zodiac-name {
+            font-size: 1.3em;
+            color: #ffd700;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .zodiac-date {
+            font-size: 0.9em;
+            color: #aaa;
+            margin-bottom: 10px;
+        }
+
+        .zodiac-desc {
+            font-size: 0.85em;
+            color: #ddd;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* 控制按钮 */
+        .controls {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #1a1a3e;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+
+        /* 详情弹窗 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, rgba(26, 26, 62, 0.95), rgba(15, 15, 45, 0.95));
+            border: 2px solid #ffd700;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255, 215, 0, 0.3);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2em;
+            color: #ffd700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .modal-icon {
+            font-size: 5em;
+            margin-bottom: 10px;
+        }
+
+        .modal-image {
+            width: 150px;
+            height: 150px;
+            margin: 20px auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid #ffd700;
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.6);
+        }
+
+        .modal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-name {
+            font-size: 2.5em;
+            color: #ffd700;
+            margin: 10px 0;
+        }
+
+        .modal-date {
+            color: #aaa;
+            font-size: 1.2em;
+        }
+
+        .modal-desc {
+            line-height: 1.8;
+            color: #ddd;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+
+        .modal-traits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .trait {
+            background: rgba(255, 215, 0, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .trait-icon {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .trait-name {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .trait-value {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        /* 星空背景 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .zodiac-card { width: 150px; height: 220px; margin-left: -75px; margin-top: -110px; }
+            .zodiac-icon { font-size: 3em; }
+            .zodiac-image { width: 70px; height: 70px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <h1>✨ 3D 星座转盘 ✨</h1>
+        <p class="subtitle">拖拽旋转 · 点击查看详细信息</p>
+
+        <!-- 3D 转盘 -->
+        <div class="carousel-container">
+            <div class="carousel" id="carousel"></div>
+        </div>
+
+        <!-- 控制按钮 -->
+        <div class="controls">
+            <button class="btn" onclick="toggleRotation()">⏯️ 暂停/继续</button>
+            <button class="btn btn-secondary" onclick="resetRotation()">🔄 重置位置</button>
+        </div>
+    </div>
+
+    <!-- 详情弹窗 -->
+    <div class="modal" id="modal" onclick="closeModal(event)">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal(event)">×</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // 星座数据
+        const zodiacData = [
+            {
+                id: 'aries',
+                name: '白羊座',
+                icon: '♈',
+                date: '3 月 21 日 - 4 月 19 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Aries.svg/200px-Aries.svg.png',
+                description: '白羊座的人热情开朗，充满活力，喜欢冒险和挑战。他们是天生的领导者，勇于开拓，不畏困难。做事果断，行动力强，但有时缺乏耐心。',
+                traits: [
+                    { icon: '🔥', name: '热情', value: '充满活力' },
+                    { icon: '⚔️', name: '勇敢', value: '不畏挑战' },
+                    { icon: '🎯', name: '直接', value: '直来直去' },
+                    { icon: '👑', name: '领导', value: '天生领袖' }
+                ]
+            },
+            {
+                id: 'taurus',
+                name: '金牛座',
+                icon: '♉',
+                date: '4 月 20 日 - 5 月 20 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Taurus.svg/200px-Taurus.svg.png',
+                description: '金牛座的人稳重踏实，重视安全感，对美好生活有着执着的追求。他们耐心持久，值得信赖，但有时过于固执。',
+                traits: [
+                    { icon: '🏠', name: '稳重', value: '踏实可靠' },
+                    { icon: '💰', name: '务实', value: '注重实际' },
+                    { icon: '🎨', name: '艺术', value: '审美极佳' },
+                    { icon: '🌳', name: '耐心', value: '持之以恒' }
+                ]
+            },
+            {
+                id: 'gemini',
+                name: '双子座',
+                icon: '♊',
+                date: '5 月 21 日 - 6 月 21 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Gemini.svg/200px-Gemini.svg.png',
+                description: '双子座的人机智灵活，善于沟通，好奇心强。他们思维敏捷，适应能力强，是社交场上的明星，但有时善变。',
+                traits: [
+                    { icon: '💬', name: '沟通', value: '能说会道' },
+                    { icon: '🧠', name: '聪明', value: '思维敏捷' },
+                    { icon: '🎭', name: '多变', value: '适应力强' },
+                    { icon: '📚', name: '好奇', value: '求知欲强' }
+                ]
+            },
+            {
+                id: 'cancer',
+                name: '巨蟹座',
+                icon: '♋',
+                date: '6 月 22 日 - 7 月 22 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Cancer.svg/200px-Cancer.svg.png',
+                description: '巨蟹座的人温柔体贴，情感丰富，家庭观念强。他们善解人意，懂得照顾他人，是温暖的港湾，但有时过于敏感。',
+                traits: [
+                    { icon: '🏡', name: '顾家', value: '家庭第一' },
+                    { icon: '💕', name: '温柔', value: '善解人意' },
+                    { icon: '🛡️', name: '保护', value: '关爱他人' },
+                    { icon: '🌙', name: '敏感', value: '情感丰富' }
+                ]
+            },
+            {
+                id: 'leo',
+                name: '狮子座',
+                icon: '♌',
+                date: '7 月 23 日 - 8 月 22 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Leo.svg/200px-Leo.svg.png',
+                description: '狮子座的人自信勇敢，领导力强，天生具有王者风范。他们热情大方，喜欢成为焦点，但有时过于自负。',
+                traits: [
+                    { icon: '👑', name: '自信', value: '王者风范' },
+                    { icon: '🦁', name: '勇敢', value: '无畏前行' },
+                    { icon: '🎉', name: '大方', value: '热情好客' },
+                    { icon: '⭐', name: '闪耀', value: '天生焦点' }
+                ]
+            },
+            {
+                id: 'virgo',
+                name: '处女座',
+                icon: '♍',
+                date: '8 月 23 日 - 9 月 22 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Virgo.svg/200px-Virgo.svg.png',
+                description: '处女座的人细心谨慎，追求完美，分析能力强。他们做事认真，注重细节，是可靠的伙伴，但有时过于挑剔。',
+                traits: [
+                    { icon: '🔍', name: '细心', value: '注重细节' },
+                    { icon: '✨', name: '完美', value: '追求卓越' },
+                    { icon: '📊', name: '分析', value: '逻辑清晰' },
+                    { icon: '🤝', name: '可靠', value: '值得信赖' }
+                ]
+            },
+            {
+                id: 'libra',
+                name: '天秤座',
+                icon: '♎',
+                date: '9 月 23 日 - 10 月 23 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/Libra.svg/200px-Libra.svg.png',
+                description: '天秤座的人优雅平衡，讲求和谐，善于交际。他们追求公平，有极好的审美和外交能力，但有时犹豫不决。',
+                traits: [
+                    { icon: '⚖️', name: '公平', value: '追求平衡' },
+                    { icon: '🎨', name: '优雅', value: '审美极佳' },
+                    { icon: '🤝', name: '社交', value: '善于交际' },
+                    { icon: '🕊️', name: '和平', value: '厌恶冲突' }
+                ]
+            },
+            {
+                id: 'scorpio',
+                name: '天蝎座',
+                icon: '♏',
+                date: '10 月 24 日 - 11 月 22 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Scorpius.svg/200px-Scorpius.svg.png',
+                description: '天蝎座的人神秘坚定，意志力强，洞察力敏锐。他们情感深刻，忠诚专一，不达目的誓不罢休，但有时过于极端。',
+                traits: [
+                    { icon: '🦂', name: '神秘', value: '深不可测' },
+                    { icon: '💪', name: '意志', value: '坚定不移' },
+                    { icon: '👁️', name: '洞察', value: '看透本质' },
+                    { icon: '❤️', name: '忠诚', value: '爱憎分明' }
+                ]
+            },
+            {
+                id: 'sagittarius',
+                name: '射手座',
+                icon: '♐',
+                date: '11 月 23 日 - 12 月 21 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Sagittarius.svg/200px-Sagittarius.svg.png',
+                description: '射手座的人乐观自由，喜欢冒险，追求真理。他们热爱生活，向往远方，永远保持年轻的心，但有时过于冲动。',
+                traits: [
+                    { icon: '🏹', name: '自由', value: '热爱冒险' },
+                    { icon: '🌍', name: '探索', value: '向往远方' },
+                    { icon: '😊', name: '乐观', value: '积极向上' },
+                    { icon: '📖', name: '智慧', value: '追求真理' }
+                ]
+            },
+            {
+                id: 'capricorn',
+                name: '摩羯座',
+                icon: '♑',
+                date: '12 月 22 日 - 1 月 19 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Capricornus.svg/200px-Capricornus.svg.png',
+                description: '摩羯座的人务实上进，责任感强，有极强的执行力。他们目标明确，脚踏实地，终会成功，但有时过于严肃。',
+                traits: [
+                    { icon: '🏔️', name: '稳重', value: '脚踏实地' },
+                    { icon: '📈', name: '上进', value: '追求卓越' },
+                    { icon: '💼', name: '责任', value: '勇于担当' },
+                    { icon: '🎯', name: '目标', value: '坚定不移' }
+                ]
+            },
+            {
+                id: 'aquarius',
+                name: '水瓶座',
+                icon: '♒',
+                date: '1 月 20 日 - 2 月 18 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Aquarius.svg/200px-Aquarius.svg.png',
+                description: '水瓶座的人独立创新，思想前卫，追求独特。他们富有想象力，喜欢探索未知，是时代的先驱，但有时过于叛逆。',
+                traits: [
+                    { icon: '🔮', name: '创新', value: '思想前卫' },
+                    { icon: '🌟', name: '独立', value: '特立独行' },
+                    { icon: '💡', name: '智慧', value: '富有想象' },
+                    { icon: '🚀', name: '探索', value: '追求未知' }
+                ]
+            },
+            {
+                id: 'pisces',
+                name: '双鱼座',
+                icon: '♓',
+                date: '2 月 19 日 - 3 月 20 日',
+                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Pisces.svg/200px-Pisces.svg.png',
+                description: '双鱼座的人浪漫梦幻，富有同情心，直觉敏锐。他们善良温柔，富有艺术天赋，是梦想家，但有时过于理想化。',
+                traits: [
+                    { icon: '🌙', name: '浪漫', value: '富有幻想' },
+                    { icon: '💕', name: '善良', value: '同情心强' },
+                    { icon: '🎨', name: '艺术', value: '天赋异禀' },
+                    { icon: '🔮', name: '直觉', value: '敏锐感知' }
+                ]
+            }
+        ];
+
+        // 生成星空背景
+        function createStars() {
+            const stars = document.getElementById('stars');
+            const starCount = 300;
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.top = Math.random() * 100 + 'vh';
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                stars.appendChild(star);
+            }
+        }
+
+        // 创建 3D 转盘
+        function createCarousel() {
+            const carousel = document.getElementById('carousel');
+            const radius = 400; // 转盘半径
+            const angleStep = 360 / zodiacData.length;
+
+            zodiacData.forEach((zodiac, index) => {
+                const angle = angleStep * index;
+                const card = document.createElement('div');
+                card.className = 'zodiac-card';
+                card.onclick = () => showDetail(zodiac.id);
+                
+                // 计算 3D 位置
+                const radian = (angle * Math.PI) / 180;
+                const x = Math.sin(radian) * radius;
+                const z = Math.cos(radian) * radius;
+
+                card.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${angle}deg)`;
+
+                card.innerHTML = `
+                    <span class="zodiac-icon">${zodiac.icon}</span>
+                    <div class="zodiac-image">
+                        <img src="${zodiac.image}" alt="${zodiac.name}" onerror="this.src='https://via.placeholder.com/100?text=${zodiac.icon}'">
+                    </div>
+                    <h3 class="zodiac-name">${zodiac.name}</h3>
+                    <p class="zodiac-date">📅 ${zodiac.date}</p>
+                    <p class="zodiac-desc">${zodiac.description}</p>
+                `;
+
+                carousel.appendChild(card);
+            });
+        }
+
+        // 显示详情
+        function showDetail(id) {
+            const zodiac = zodiacData.find(z => z.id === id);
+            if (!zodiac) return;
+
+            const modalBody = document.getElementById('modalBody');
+            let traitsHTML = '';
+            zodiac.traits.forEach(trait => {
+                traitsHTML += `
+                    <div class="trait">
+                        <div class="trait-icon">${trait.icon}</div>
+                        <div class="trait-name">${trait.name}</div>
+                        <div class="trait-value">${trait.value}</div>
+                    </div>
+                `;
+            });
+
+            modalBody.innerHTML = `
+                <div class="modal-header">
+                    <div class="modal-icon">${zodiac.icon}</div>
+                    <div class="modal-image">
+                        <img src="${zodiac.image}" alt="${zodiac.name}" onerror="this.src='https://via.placeholder.com/150?text=${zodiac.icon}'">
+                    </div>
+                    <h2 class="modal-name">${zodiac.name}</h2>
+                    <p class="modal-date">📅 ${zodiac.date}</p>
+                </div>
+                <p class="modal-desc">${zodiac.description}</p>
+                <div class="modal-traits">${traitsHTML}</div>
+            `;
+
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        // 关闭弹窗
+        function closeModal(event) {
+            if (event.target.id === 'modal' || event.target.className === 'modal-close') {
+                document.getElementById('modal').style.display = 'none';
+            }
+        }
+
+        // 控制旋转
+        let isRotating = true;
+        function toggleRotation() {
+            const carousel = document.getElementById('carousel');
+            isRotating = !isRotating;
+            carousel.style.animationPlayState = isRotating ? 'running' : 'paused';
+        }
+
+        function resetRotation() {
+            const carousel = document.getElementById('carousel');
+            carousel.style.animation = 'none';
+            carousel.offsetHeight; // 触发重绘
+            carousel.style.animation = 'rotate 60s linear infinite';
+        }
+
+        // 鼠标拖拽旋转
+        let isDragging = false;
+        let startX = 0;
+        let currentRotation = 0;
+
+        document.addEventListener('mousedown', (e) => {
+            if (e.target.closest('.carousel-container')) {
+                isDragging = true;
+                startX = e.clientX;
+                document.getElementById('carousel').style.animationPlayState = 'paused';
+                isRotating = false;
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                const deltaX = e.clientX - startX;
+                currentRotation += deltaX * 0.5;
+                document.getElementById('carousel').style.transform = `rotateY(${currentRotation}deg)`;
+                startX = e.clientX;
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // 触摸支持
+        document.addEventListener('touchstart', (e) => {
+            if (e.target.closest('.carousel-container')) {
+                isDragging = true;
+                startX = e.touches[0].clientX;
+                document.getElementById('carousel').style.animationPlayState = 'paused';
+                isRotating = false;
+            }
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            if (isDragging) {
+                const deltaX = e.touches[0].clientX - startX;
+                currentRotation += deltaX * 0.5;
+                document.getElementById('carousel').style.transform = `rotateY(${currentRotation}deg)`;
+                startX = e.touches[0].clientX;
+            }
+        });
+
+        document.addEventListener('touchend', () => {
+            isDragging = false;
+        });
+
+        // 初始化
+        createStars();
+        createCarousel();
+    </script>
+</body>
+</html>
